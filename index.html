@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titan Foundry | Regulated Banking Agentic Workbench — 6.93 Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0B0F19; color: #F8F8FF; font-family: Inter, system-ui, sans-serif; }
+    .gold-border { border-color: rgba(212, 175, 55, 0.35); }
+    .gold-text { color: #D4AF37; }
+    .gold-bg { background-color: #D4AF37; color: #0B0F19; }
+  </style>
+</head>
+<body class="min-h-screen p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between border-b gold-border pb-4 gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-widest gold-text font-semibold">6.93 Studio • FDE Applied AI Prototype</span>
+        <h1 class="text-2xl font-bold mt-1">Titan Foundry — Regulated Banking Agentic Workbench</h1>
+        <p class="text-sm text-slate-400">Dual-Context Knowledge Graph • Deterministic Assurance Gate • Human-in-the-Loop Audit Trail</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="text-xs text-slate-400">Clearance Role:</label>
+        <select id="roleSelect" class="bg-slate-900 border gold-border rounded px-3 py-1.5 text-sm">
+          <option>Loan Analyst</option>
+          <option>Compliance Officer</option>
+          <option>VP Credit</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Scenario Controls -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <button onclick="runScenario('commercial_loan')" class="p-4 rounded-lg bg-slate-900/90 border gold-border text-left hover:bg-slate-800 transition">
+        <div class="text-xs gold-text font-semibold">SCENARIO 01 • LENDING</div>
+        <div class="font-bold mt-1">Commercial Loan Exception ($420K)</div>
+        <div class="text-xs text-slate-400 mt-1">DSCR 1.14x vs. Reg B & Internal Policy v4.2</div>
+      </button>
+      <button onclick="runScenario('bsa_aml')" class="p-4 rounded-lg bg-slate-900/90 border gold-border text-left hover:bg-slate-800 transition">
+        <div class="text-xs gold-text font-semibold">SCENARIO 02 • COMPLIANCE</div>
+        <div class="font-bold mt-1">BSA/AML Structuring Triage</div>
+        <div class="text-xs text-slate-400 mt-1">31 CFR § 1020.320 + Mandatory CCO HITL Gate</div>
+      </button>
+      <button onclick="runScenario('wire_limit_check')" class="p-4 rounded-lg bg-slate-900/90 border gold-border text-left hover:bg-slate-800 transition">
+        <div class="text-xs gold-text font-semibold">SCENARIO 03 • TREASURY OPS</div>
+        <div class="font-bold mt-1">Autonomous Fedwire Release ($18.5K)</div>
+        <div class="text-xs text-slate-400 mt-1">Deterministic Policy Execution Within Bounds</div>
+      </button>
+    </section>
+
+    <!-- Telemetry & RAGAS Assurance Bar -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Routed Reasoning Model</div>
+        <div id="routedModel" class="text-sm font-bold gold-text mt-1">—</div>
+      </div>
+      <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Assurance Level</div>
+        <div id="assuranceScore" class="text-xl font-bold text-emerald-400 mt-1">—</div>
+      </div>
+      <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+        <div class="text-xs text-slate-400">RAGAS Faithfulness / Precision</div>
+        <div id="ragasScore" class="text-xl font-bold text-sky-400 mt-1">—</div>
+      </div>
+      <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Governance Gate</div>
+        <div id="hitlBadge" class="text-sm font-bold mt-1">—</div>
+      </div>
+    </section>
+
+    <!-- Dual-Context Knowledge Graph & Action Panel -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="p-5 rounded-lg bg-slate-900 border border-slate-800 space-y-4">
+        <h2 class="text-sm uppercase tracking-wider gold-text font-bold">Dual-Context Knowledge Graph Retrieval</h2>
+        <div>
+          <div class="text-xs font-semibold text-slate-300 mb-1">1. Banking Regulatory Graph (Federal / OCC / FinCEN)</div>
+          <ul id="regList" class="text-xs text-slate-300 space-y-1.5 list-disc pl-4"></ul>
+        </div>
+        <div class="border-t border-slate-800 pt-3">
+          <div class="text-xs font-semibold text-slate-300 mb-1">2. Institutional Knowledge Graph (Internal Bank SOPs)</div>
+          <ul id="instList" class="text-xs text-slate-300 space-y-1.5 list-disc pl-4"></ul>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-lg bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <h2 class="text-sm uppercase tracking-wider gold-text font-bold">Deterministic Output & Human-in-the-Loop Gate</h2>
+          <div class="p-3 rounded bg-slate-950 border border-slate-800">
+            <div class="text-xs text-slate-400">Recommended Agent Action</div>
+            <div id="recAction" class="text-sm font-semibold mt-1">—</div>
+          </div>
+          <div class="p-3 rounded bg-slate-950 border border-slate-800">
+            <div class="text-xs text-slate-400">Policy Guardrail Evaluation</div>
+            <div id="hitlReason" class="text-xs text-slate-300 mt-1">—</div>
+          </div>
+        </div>
+        <div id="hitlControls" class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <span id="auditId" class="text-xs font-mono text-slate-400">Audit ID: —</span>
+          <button onclick="approveHitl()" id="approveBtn" class="px-4 py-2 rounded text-xs font-bold gold-bg hover:opacity-90">
+            Sign Off & Commit Audit Log
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Immutable Audit Log -->
+    <section class="p-4 rounded-lg bg-slate-950 border border-slate-800">
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Immutable JSON Audit Trail</span>
+        <span class="text-xs text-slate-500">Created By: Lindsey Jackson • 6.93 Studio</span>
+      </div>
+      <pre id="auditJson" class="text-xs text-emerald-300 overflow-x-auto"></pre>
+    </section>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      commercial_loan: {
+        regulatory_context: [
+          "12 CFR § 202.9 (Reg B): Adverse action or counteroffer notices must cite specific, verifiable credit factors within 30 days.",
+          "OCC Comptroller's Handbook (CRE Lending): DSCR < 1.20x requires documented cash-flow mitigants."
+        ],
+        institutional_context: [
+          "Institutional Credit Policy v4.2 (§ 3.1): Loans > $250,000 with DSCR 1.10x–1.19x require Senior Credit Officer sign-off.",
+          "Collateral Rule § 3.4: Appraisals > 180 days old require desktop re-valuation prior to commitment."
+        ],
+        routed_model: "Titan-Banking-Reasoning-8B (Regulated SLM)",
+        ragas_faithfulness: 0.97,
+        ragas_context_precision: 0.95,
+        assurance_score: "98.4%",
+        requires_hitl: true,
+        hitl_reason: "Principal ($420,000) exceeds $250,000 automated threshold and DSCR is 1.14x (< 1.20x).",
+        recommended_action: "Conditional Approval Pending Senior Credit Officer Sign-Off & Updated Appraisal."
+      },
+      bsa_aml: {
+        regulatory_context: [
+          "31 CFR § 1020.320 (BSA/AML): SAR required within 30 calendar days for structured transactions >= $5,000.",
+          "FinCEN Advisory FIN-2024-A002: Sequential cash deposits just under $10,000 across branches indicate structuring."
+        ],
+        institutional_context: [
+          "BSA Compliance SOP § 7.2: Automated agents are prohibited from filing SARs or freezing accounts without CCO authorization.",
+          "Escalation SLA: High-risk structuring alerts must queue for human review within 4 business hours."
+        ],
+        routed_model: "Titan-Compliance-Reasoning-8B (Zero-Retention Enclave)",
+        ragas_faithfulness: 0.99,
+        ragas_context_precision: 0.96,
+        assurance_score: "99.1%",
+        requires_hitl: true,
+        hitl_reason: "Regulatory enforcement action (SAR draft / account restriction) requires mandatory CCO human-in-the-loop gate.",
+        recommended_action: "Generate Draft SAR Narrative & Place in CCO Review Queue (No Autonomous Account Freeze)."
+      },
+      wire_limit_check: {
+        regulatory_context: [
+          "UCC Article 4A & Reg J: Wire transfers require verified dual-control authentication for commercial treasury accounts."
+        ],
+        institutional_context: [
+          "Treasury Ops Policy § 2.0: Domestic wires <= $25,000 for Tier-1 verified clients with matching callback token auto-execute."
+        ],
+        routed_model: "Deterministic Rule Engine + Titan-Banking-8B Verifier",
+        ragas_faithfulness: 0.98,
+        ragas_context_precision: 0.97,
+        assurance_score: "99.6%",
+        requires_hitl: false,
+        hitl_reason: "Within autonomous policy bounds ($18,500 <= $25,000; callback token verified).",
+        recommended_action: "Auto-Approve & Release Domestic Fedwire Batch #4092."
+      }
+    };
+
+    let currentPayload = null;
+
+    function runScenario(key) {
+      const d = SCENARIOS[key];
+      const role = document.getElementById("roleSelect").value;
+      const auditId = "AUD-" + Math.floor(Date.now() / 1000);
+
+      document.getElementById("routedModel").textContent = d.routed_model;
+      document.getElementById("assuranceScore").textContent = d.assurance_score;
+      document.getElementById("ragasScore").textContent = `${d.ragas_faithfulness} / ${d.ragas_context_precision}`;
+      document.getElementById("hitlBadge").innerHTML = d.requires_hitl
+        ? '<span class="text-amber-400">⚠ HITL SIGN-OFF REQUIRED</span>'
+        : '<span class="text-emerald-400">✓ AUTONOMOUS PASS</span>';
+      document.getElementById("recAction").textContent = d.recommended_action;
+      document.getElementById("hitlReason").textContent = d.hitl_reason;
+      document.getElementById("auditId").textContent = "Audit ID: " + auditId;
+
+      document.getElementById("regList").innerHTML = d.regulatory_context.map(i => `<li>${i}</li>`).join("");
+      document.getElementById("instList").innerHTML = d.institutional_context.map(i => `<li>${i}</li>`).join("");
+
+      currentPayload = {
+        audit_id: auditId,
+        timestamp_utc: new Date().toISOString(),
+        operator_role: role,
+        scenario: key,
+        routed_model: d.routed_model,
+        assurance_score: d.assurance_score,
+        ragas_metrics: { faithfulness: d.ragas_faithfulness, context_precision: d.ragas_context_precision },
+        hitl_gate_triggered: d.requires_hitl,
+        status: d.requires_hitl ? "PENDING_HUMAN_ATTESTATION" : "COMMITTED_AUTONOMOUSLY"
+      };
+      document.getElementById("auditJson").textContent = JSON.stringify(currentPayload, null, 2);
+    }
+
+    function approveHitl() {
+      if (!currentPayload) return;
+      currentPayload.status = "ATTESTED_AND_COMMITTED";
+      currentPayload.attested_at_utc = new Date().toISOString();
+      document.getElementById("hitlBadge").innerHTML = '<span class="text-emerald-400">✓ ATTESTED & COMMITTED</span>';
+      document.getElementById("auditJson").textContent = JSON.stringify(currentPayload, null, 2);
+    }
+
+    runScenario("commercial_loan");
+  </script>
+</body>
+</html>
